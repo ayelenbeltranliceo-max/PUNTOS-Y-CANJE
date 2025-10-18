@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Reciclaje</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .main-tabs {
+            max-width: 800px;
+            margin: 0 auto 20px;
+            display: flex;
+            gap: 12px;
+        }
+        .main-tab {
+            flex: 1;
+            padding: 16px;
+            background: white;
+            color: #374151;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .main-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .main-tab:nth-child(2) { color: #059669; }
+        .main-tab:nth-child(2).active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: none;
+        }
+        .container.active { display: block; }
+        h1 { text-align: center; margin-bottom: 5px; font-size: 28px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+        .tab-buttons { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .tab-button {
+            flex: 1; min-width: 100px; padding: 12px 8px;
+            background: #f3f4f6; border: 2px solid #e5e7eb; border-radius: 12px;
+            cursor: pointer; font-weight: 600; font-size: 14px; color: #374151;
+            transition: all 0.3s;
+        }
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border-color: #667eea;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #374151; font-weight: 600; font-size: 14px; }
+        input, select {
+            width: 100%; padding: 14px; border: 2px solid #e5e7eb;
+            border-radius: 10px; font-size: 16px; font-family: inherit;
+        }
+        input:focus, select:focus { outline: none; border-color: #667eea; }
+        .points-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 24px; border-radius: 16px; text-align: center; margin: 24px 0;
+        }
+        .points-display .label { font-size: 13px; opacity: 0.9; margin-bottom: 8px; }
+        .points-display .value { font-size: 48px; font-weight: bold; }
+        .points-display .money-value { font-size: 24px; margin-top: 8px; }
+        button {
+            width: 100%; padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 12px;
+            font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        button:hover { transform: translateY(-2px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .success-message { padding: 16px; border-radius: 12px; margin-top: 20px;
+            background: #d1fae5; color: #065f46; border: 2px solid #6ee7b7; display: none; }
+        .success-message.show { display: block; }
+        .history { margin-top: 24px; padding-top: 24px; border-top: 2px solid #e5e7eb; }
+        .history h3 { color: #374151; margin-bottom: 16px; }
+        .transaction {
+            background: #f9fafb; padding: 16px; border-radius: 12px;
+            margin-bottom: 12px; border: 1px solid #e5e7eb;
+        }
+        .transaction-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .transaction-type { font-weight: 600; color: #374151; }
+        .transaction-points { font-weight: bold; color: #667eea; font-size: 24px; }
+        .transaction-details { font-size: 13px; color: #6b7280; }
+        .stats { margin-top: 24px; text-align: center; color: #6b7280; font-size: 13px; }
+        .user-info { display: none; }
+        .user-info.show { display: block; }
+        .user-name { font-size: 20px; font-weight: bold; margin-bottom: 8px; color: #374151; }
+        .search-section {
+            background: #f9fafb; padding: 24px; border-radius: 16px; 
+            margin-bottom: 24px; border: 2px solid #e5e7eb;
+        }
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn-search { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .btn-clear { background: #f3f4f6; color: #374151; border: 2px solid #e5e7eb; }
+        .info-card {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white; padding: 24px; border-radius: 16px; margin-bottom: 20px;
+        }
+        .info-card .user-name { font-size: 24px; color: white; }
+        .points-card {
+            background: white; border: 3px solid #10b981; padding: 24px;
+            border-radius: 16px; margin-bottom: 20px; text-align: center;
+        }
+        .points-card .value { color: #10b981; font-size: 56px; font-weight: bold; margin: 12px 0; }
+        .points-card .money { color: #374151; font-size: 28px; font-weight: 600; }
+        .redeem-section {
+            background: #fef3c7; border: 3px solid #fbbf24; padding: 24px;
+            border-radius: 16px; margin-bottom: 20px;
+        }
+        .redeem-section h3 { color: #92400e; margin-bottom: 16px; }
+        .amount-input { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 16px; }
+        .btn-max { background: #f59e0b; color: white; padding: 14px 24px; white-space: nowrap; }
+        .preview { background: white; padding: 16px; border-radius: 10px; margin-bottom: 16px; display: none; }
+        .preview.show { display: block; }
+        .preview-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .preview-row.total { 
+            font-size: 18px; font-weight: bold; padding-top: 12px; 
+            border-top: 2px solid #e5e7eb; margin-top: 12px; color: #059669;
+        }
+        .btn-execute { background: linear-gradient(135deg, #10b981 0%, #059669 100%); font-size: 18px; }
+        .btn-calcular { background: #3b82f6; font-size: 16px; margin-bottom: 16px; }
+        .stat-card { background: #f9fafb; padding: 16px; border-radius: 12px; text-align: center; border: 2px solid #e5e7eb; }
+        .stat-card .value { color: #374151; font-size: 24px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="main-tabs">
+        <button class="main-tab active" onclick="abrirSistema(0)">Punto de Acopio</button>
+        <button class="main-tab" onclick="abrirSistema(1)">Supermercado</button>
+    </div>
+
+    <div id="recycling-system" class="container active">
+        <h1 style="color: #764ba2;">Punto de Acopio</h1>
+        <p class="subtitle">Sistema de Reciclaje</p>
+
+        <div class="tab-buttons">
+            <button class="tab-button active" onclick="abrirPestana(0)">Registrar</button>
+            <button class="tab-button" onclick="abrirPestana(1)">Consultar</button>
+            <button class="tab-button" onclick="abrirPestana(2)">Canjes</button>
+        </div>
+
+        <div class="tab-content active">
+            <div class="form-group">
+                <label>Numero de Cedula</label>
+                <input type="text" id="cedula" placeholder="Ej: 1234567890">
+            </div>
+            <div class="form-group">
+                <label>Nombre Completo</label>
+                <input type="text" id="nombre" placeholder="Nombre del usuario">
+            </div>
+            <div class="form-group">
+                <label>Tipo de Residuo</label>
+                <select id="tipoResiduo" onchange="calcularAuto()">
+                    <option value="">Seleccione...</option>
+                    <option value="plastico">Plastico 10 pts/kg</option>
+                    <option value="papel">Papel 5 pts/kg</option>
+                    <option value="vidrio">Vidrio 8 pts/kg</option>
+                    <option value="metal">Metal 15 pts/kg</option>
+                    <option value="electronico">Electronico 20 pts/kg</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Peso kg</label>
+                <input type="number" id="peso" step="0.1" min="0.1" placeholder="0.0" oninput="calcularAuto()">
+            </div>
+            <div class="points-display">
+                <div class="label">Puntos a Otorgar</div>
+                <div class="value" id="puntosCalculados">0</div>
+                <div class="money-value">$<span id="dineroCalculado">0</span> COP</div>
+            </div>
+            <button onclick="registrarEntrega()">Registrar Entrega</button>
+            <div class="success-message" id="successMessage"></div>
+        </div>
+
+        <div class="tab-content">
+            <div class="form-group">
+                <label>Numero de Cedula</label>
+                <input type="text" id="cedulaConsulta" placeholder="Ej: 1234567890">
+            </div>
+            <button onclick="consultarPuntos()">Consultar Puntos</button>
+            <div id="consultaResult" class="user-info">
+                <div class="user-name" id="nombreUsuarioConsulta"></div>
+                <div class="points-display">
+                    <div class="label">Puntos Totales</div>
+                    <div class="value" id="puntosUsuario">0</div>
+                    <div class="money-value">$<span id="moneyUsuario">0</span> COP</div>
+                </div>
+                <div class="history">
+                    <h3>Historial</h3>
+                    <div id="historialTransacciones"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content">
+            <h2 style="text-align: center; color: #374151; margin-bottom: 20px;">Registro de Canjes</h2>
+            <div class="history">
+                <h3>Canjes Realizados</h3>
+                <div id="listaCanjes"></div>
+            </div>
+        </div>
+
+        <div class="stats">Usuarios: <span id="totalUsuarios">0</span> | Canjes: <span id="totalCanjes">0</span></div>
+    </div>
+
+    <div id="supermarket-system" class="container">
+        <h1 style="color: #059669;">Sistema de Canje</h1>
+        <p class="subtitle">Panel de Control - Supermercado</p>
+
+        <div class="search-section">
+            <div class="form-group">
+                <label>Ingrese el Numero de Cedula:</label>
+                <input type="text" id="searchValue" placeholder="Ej: 1234567890">
+            </div>
+            <div class="btn-group">
+                <button class="btn-search" onclick="buscarUsuario()">Buscar</button>
+                <button class="btn-clear" onclick="limpiarBusqueda()">Limpiar</button>
+            </div>
+        </div>
+
+        <div class="user-info" id="userInfo">
+            <div class="info-card">
+                <div class="user-name" id="userName">-</div>
+                <div style="opacity: 0.9;">Cedula: <span id="userId">-</span></div>
+            </div>
+
+            <div class="points-card">
+                <div style="font-size: 13px; color: #6b7280; text-transform: uppercase;">Puntos Disponibles</div>
+                <div class="value" id="userPoints">0</div>
+                <div class="money">$<span id="userMoney">0</span> COP</div>
+            </div>
+
+            <div class="redeem-section">
+                <h3>Ejecutar Canje</h3>
+                <div class="form-group">
+                    <label>Valor a Canjear COP:</label>
+                    <div class="amount-input">
+                        <input type="text" id="montoACanjear" placeholder="Ej: 5000">
+                        <button class="btn-max" onclick="setMaxValor()">TODO</button>
+                    </div>
+                </div>
+                <button class="btn-calcular" onclick="calcularPuntosDesdeValor()">CALCULAR</button>
+                <div class="preview" id="preview">
+                    <div class="preview-row">
+                        <span>Valor a canjear:</span>
+                        <strong>$<span id="previewValor">0</span> COP</strong>
+                    </div>
+                    <div class="preview-row">
+                        <span>Puntos equivalentes:</span>
+                        <strong id="previewPuntos">0 pts</strong>
+                    </div>
+                    <div class="preview-row">
+                        <span>Puntos restantes:</span>
+                        <span id="previewRemaining">0 pts</span>
+                    </div>
+                    <div class="preview-row total">
+                        <span>TOTAL:</span>
+                        <span>$<span id="previewTotal">0</span> COP</span>
+                    </div>
+                </div>
+                <button class="btn-execute" id="btnExecute" onclick="ejecutarCanje()" disabled>EJECUTAR</button>
+            </div>
+
+            <div class="history">
+                <h3>Historial</h3>
+                <div id="historialTransaccionesSup"></div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px;">
+            <div class="stat-card">
+                <div style="font-size: 12px; color: #6b7280;">Canjes Hoy</div>
+                <div class="value" id="canjesHoy">0</div>
+            </div>
+            <div class="stat-card">
+                <div style="font-size: 12px; color: #6b7280;">Total Hoy</div>
+                <div class="value">$<span id="totalHoy">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var PESOS_POR_PUNTO = 50;
+        var puntosXKg = { plastico: 10, papel: 5, vidrio: 8, metal: 15, electronico: 20 };
+
+        var sistemaDatos = {
+            usuarios: {
+                '1234567890': {
+                    nombre: 'Maria Gonzalez',
+                    puntosTotales: 150,
+                    transacciones: [{ fecha: new Date().toLocaleString('es-CO'), tipo: 'plastico', peso: 5, puntos: 50, dinero: 2500 }]
+                }
+            },
+            canjesRealizados: [],
+            canjesHoy: []
+        };
+
+        var usuarioEnBusqueda = null;
+
+        function guardarDatos() {
+            localStorage.setItem('sistemaDatos', JSON.stringify(sistemaDatos));
+        }
+
+        function cargarDatos() {
+            var datos = localStorage.getItem('sistemaDatos');
+            if (datos) {
+                sistemaDatos = JSON.parse(datos);
+            }
+        }
+
+        function abrirSistema(indice) {
+            var containers = document.querySelectorAll('.container');
+            var tabs = document.querySelectorAll('.main-tab');
+            for (var i = 0; i < containers.length; i++) {
+                containers[i].classList.remove('active');
+                tabs[i].classList.remove('active');
+            }
+            containers[indice].classList.add('active');
+            tabs[indice].classList.add('active');
+        }
+
+        function abrirPestana(indice) {
+            var contents = document.querySelectorAll('#recycling-system .tab-content');
+            var buttons = document.querySelectorAll('#recycling-system .tab-button');
+            for (var i = 0; i < contents.length; i++) {
+                contents[i].classList.remove('active');
+                buttons[i].classList.remove('active');
+            }
+            contents[indice].classList.add('active');
+            buttons[indice].classList.add('active');
+            
+            if (indice === 2) cargarCanjesHistorial();
+        }
+
+        function calcularAuto() {
+            var peso = parseFloat(document.getElementById('peso').value) || 0;
+            var tipo = document.getElementById('tipoResiduo').value;
+            if (peso <= 0 || !tipo) {
+                document.getElementById('puntosCalculados').textContent = '0';
+                document.getElementById('dineroCalculado').textContent = '0';
+                return;
+            }
+            var puntos = Math.round(peso * puntosXKg[tipo]);
+            var dinero = puntos * PESOS_POR_PUNTO;
+            document.getElementById('puntosCalculados').textContent = puntos;
+            document.getElementById('dineroCalculado').textContent = dinero.toLocaleString('es-CO');
+        }
+
+        function actualizarEstadisticas() {
+            document.getElementById('totalUsuarios').textContent = Object.keys(sistemaDatos.usuarios).length;
+            document.getElementById('totalCanjes').textContent = sistemaDatos.canjesRealizados.length;
+            document.getElementById('canjesHoy').textContent = sistemaDatos.canjesHoy.length;
+            var totalHoy = 0;
+            for (var i = 0; i < sistemaDatos.canjesHoy.length; i++) {
+                totalHoy += sistemaDatos.canjesHoy[i].dinero || 0;
+            }
+            document.getElementById('totalHoy').textContent = totalHoy.toLocaleString('es-CO');
+        }
+
+        function registrarEntrega() {
+            var cedula = document.getElementById('cedula').value.trim();
+            var nombre = document.getElementById('nombre').value.trim();
+            var tipo = document.getElementById('tipoResiduo').value;
+            var peso = parseFloat(document.getElementById('peso').value) || 0;
+
+            if (!cedula || !nombre || !tipo || peso <= 0) { alert('Completa todos los campos'); return; }
+
+            var puntos = Math.round(peso * puntosXKg[tipo]);
+            var dinero = puntos * PESOS_POR_PUNTO;
+
+            if (!sistemaDatos.usuarios[cedula]) {
+                sistemaDatos.usuarios[cedula] = { nombre: nombre, puntosTotales: 0, transacciones: [] };
+            }
+
+            sistemaDatos.usuarios[cedula].puntosTotales += puntos;
+            sistemaDatos.usuarios[cedula].transacciones.unshift({ fecha: new Date().toLocaleString('es-CO'), tipo: tipo, peso: peso, puntos: puntos, dinero: dinero });
+
+            guardarDatos();
+
+            document.getElementById('successMessage').textContent = 'Exito: ' + puntos + ' puntos otorgados a ' + nombre;
+            document.getElementById('successMessage').classList.add('show');
+            setTimeout(function() { document.getElementById('successMessage').classList.remove('show'); }, 4000);
+
+            document.getElementById('cedula').value = '';
+            document.getElementById('nombre').value = '';
+            document.getElementById('tipoResiduo').value = '';
+            document.getElementById('peso').value = '';
+            calcularAuto();
+            actualizarEstadisticas();
+        }
+
+        function consultarPuntos() {
+            var cedula = document.getElementById('cedulaConsulta').value.trim();
+            if (!cedula) { alert('Ingresa cedula'); return; }
+            var usuario = sistemaDatos.usuarios[cedula];
+            if (!usuario) { alert('No encontrado'); return; }
+
+            document.getElementById('nombreUsuarioConsulta').textContent = usuario.nombre;
+            document.getElementById('puntosUsuario').textContent = usuario.puntosTotales;
+            document.getElementById('moneyUsuario').textContent = (usuario.puntosTotales * PESOS_POR_PUNTO).toLocaleString('es-CO');
+            
+            var historial = document.getElementById('historialTransacciones');
+            historial.innerHTML = '';
+            
+            if (usuario.transacciones.length > 0) {
+                for (var i = 0; i < usuario.transacciones.length; i++) {
+                    var t = usuario.transacciones[i];
+                    var div = document.createElement('div');
+                    div.className = 'transaction';
+                    if (t.tipo === 'canje') {
+                        div.innerHTML = '<div class="transaction-header"><div class="transaction-type">Canje</div><div class="transaction-points" style="color: red;">-' + Math.abs(t.puntos) + ' pts</div></div><div class="transaction-details">' + t.fecha + '</div>';
+                    } else {
+                        div.innerHTML = '<div class="transaction-header"><div class="transaction-type">' + t.tipo + '</div><div class="transaction-points">+' + t.puntos + ' pts</div></div><div class="transaction-details">' + t.fecha + ' - ' + t.peso + ' kg</div>';
+                    }
+                    historial.appendChild(div);
+                }
+            }
+            
+            document.getElementById('consultaResult').classList.add('show');
+        }
+
+        function cargarCanjesHistorial() {
+            var lista = document.getElementById('listaCanjes');
+            lista.innerHTML = '';
+            if (sistemaDatos.canjesRealizados.length === 0) {
+                lista.innerHTML = '<p style="text-align: center; color: #999;">No hay canjes registrados</p>';
+                return;
+            }
+            for (var i = 0; i < sistemaDatos.canjesRealizados.length; i++) {
+                var canje = sistemaDatos.canjesRealizados[i];
+                var div = document.createElement('div');
+                div.className = 'transaction';
+                div.innerHTML = '<div><strong>' + canje.nombre + '</strong><br><span style="font-size: 12px; color: #999;">Cedula: ' + canje.cedula + '</span><br><span style="font-size: 12px; color: #999;">Fecha: ' + canje.fecha + '</span><br><span style="font-size: 12px; color: #999;">Valor: $' + canje.dinero.toLocaleString('es-CO') + '</span><br><span style="font-size: 11px; color: #666;">Codigo: ' + canje.codigo + '</span></div><div class="transaction-points" style="color: #ef4444;">-' + canje.puntosCanjeados + ' pts</div>';
+                lista.appendChild(div);
+            }
+        }
+
+        function buscarUsuario() {
+            var cedula = document.getElementById('searchValue').value.trim();
+            if (!cedula) { alert('Ingresa cedula'); return; }
+            var usuario = sistemaDatos.usuarios[cedula];
+            if (!usuario) { alert('No encontrado'); return; }
+
+            usuarioEnBusqueda = cedula;
+            document.getElementById('userInfo').classList.add('show');
+            document.getElementById('userName').textContent = usuario.nombre;
+            document.getElementById('userId').textContent = cedula;
+            document.getElementById('userPoints').textContent = usuario.puntosTotales;
+            document.getElementById('userMoney').textContent = (usuario.puntosTotales * PESOS_POR_PUNTO).toLocaleString('es-CO');
+        }
+
+        function limpiarBusqueda() {
+            document.getElementById('searchValue').value = '';
+            document.getElementById('userInfo').classList.remove('show');
+        }
+
+        function setMaxValor() {
+            if (!usuarioEnBusqueda) { alert('Busca usuario'); return; }
+            var usuario = sistemaDatos.usuarios[usuarioEnBusqueda];
+            document.getElementById('montoACanjear').value = usuario.puntosTotales * PESOS_POR_PUNTO;
+        }
+
+        function calcularPuntosDesdeValor() {
+            if (!usuarioEnBusqueda) { alert('Busca usuario'); return; }
+            var monto = parseInt(document.getElementById('montoACanjear').value) || 0;
+            if (monto <= 0) { alert('Ingresa monto'); return; }
+            var usuario = sistemaDatos.usuarios[usuarioEnBusqueda];
+            var puntos = Math.ceil(monto / PESOS_POR_PUNTO);
+            if (puntos > usuario.puntosTotales) { alert('Puntos insuficientes'); return; }
+
+            document.getElementById('previewValor').textContent = monto.toLocaleString('es-CO');
+            document.getElementById('previewPuntos').textContent = puntos + ' pts';
+            document.getElementById('previewRemaining').textContent = (usuario.puntosTotales - puntos) + ' pts';
+            document.getElementById('previewTotal').textContent = monto.toLocaleString('es-CO');
+            document.getElementById('preview').classList.add('show');
+            document.getElementById('btnExecute').disabled = false;
+        }
+
+        function ejecutarCanje() {
+            if (!usuarioEnBusqueda) { alert('Error usuario'); return; }
+            var monto = parseInt(document.getElementById('montoACanjear').value) || 0;
+            var usuario = sistemaDatos.usuarios[usuarioEnBusqueda];
+            var puntos = Math.ceil(monto / PESOS_POR_PUNTO);
+            if (puntos > usuario.puntosTotales) { alert('Puntos insuficientes'); return; }
+
+            usuario.puntosTotales -= puntos;
+            var codigo = 'CJ-' + Date.now().toString().slice(-6);
+            
+            usuario.transacciones.unshift({ fecha: new Date().toLocaleString('es-CO'), tipo: 'canje', puntos: -puntos, dinero: monto });
+            sistemaDatos.canjesRealizados.push({ fecha: new Date().toLocaleString('es-CO'), nombre: usuario.nombre, cedula: usuarioEnBusqueda, dinero: monto, puntosCanjeados: puntos, codigo: codigo });
+            sistemaDatos.canjesHoy.push({ dinero: monto });
+
+            guardarDatos();
+
+            alert('Canje exitoso - Codigo: ' + codigo);
+            document.getElementById('userPoints').textContent = usuario.puntosTotales;
+            document.getElementById('userMoney').textContent = (usuario.puntosTotales * PESOS_POR_PUNTO).toLocaleString('es-CO');
+            document.getElementById('montoACanjear').value = '';
+            document.getElementById('preview').classList.remove('show');
+            document.getElementById('btnExecute').disabled = true;
+            actualizarEstadisticas();
+        }
+
+        window.onload = function() { 
+            cargarDatos();
+            actualizarEstadisticas(); 
+            setInterval(actualizarEstadisticas, 2000); 
+        };
+    </script>
+</body>
+</html>
